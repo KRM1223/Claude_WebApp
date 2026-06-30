@@ -6,10 +6,16 @@ export function smoothstep(edge0, edge1, x) {
   return t * t * (3 - 2 * t)
 }
 
-// 0 at t=±1, 1 at t=0 — a soft Hann window over the slot range.
+// Smooth presence window aligned to the dwell-eased camera.
+// t = raw - index, so t = 0 means the camera is centred on the scene, t = 1
+// means the camera has moved to the next scene. We want presence ≈ 1 across
+// the dwell zone [0, 0.5] and 0 outside [-0.4, 0.9].
 export function slotPresence(t) {
-  const x = THREE.MathUtils.clamp(t, -1.4, 1.4)
-  return 0.5 + 0.5 * Math.cos((x / 1.4) * Math.PI)
+  const ramp = (a, b, x) => {
+    const k = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1)
+    return k * k * (3 - 2 * k)
+  }
+  return ramp(-0.45, -0.05, t) - ramp(0.55, 0.95, t)
 }
 
 export function lerp(a, b, t) {

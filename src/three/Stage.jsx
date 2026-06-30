@@ -29,11 +29,11 @@ export default function Stage() {
       <Director />
       <EffectComposer multisampling={0} enableNormalPass={false}>
         <Bloom
-          intensity={0.95}
-          luminanceThreshold={0.32}
-          luminanceSmoothing={0.85}
+          intensity={0.45}
+          luminanceThreshold={0.78}
+          luminanceSmoothing={0.4}
           mipmapBlur
-          radius={0.85}
+          radius={0.7}
         />
         <DepthOfField
           focusDistance={0.025}

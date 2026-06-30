@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { slotPresence } from '../util.js'
+import { makePuffMaterial } from '../SoftPuff.jsx'
 
 // A calm morning desk: notebook, mechanical keyboard, vintage camera, ceramic mug,
 // a window with rain streaks. Procedural geometry only.
@@ -68,6 +69,10 @@ function MugSteam({ count = 14 }) {
     x: (Math.random() - 0.5) * 0.16,
     z: (Math.random() - 0.5) * 0.16,
   })), [count])
+  const materials = useMemo(
+    () => data.map(() => makePuffMaterial({ color: '#f1e4cf', opacity: 0, softness: 5 })),
+    [data],
+  )
   useFrame((state) => {
     if (!ref.current) return
     const t = state.clock.elapsedTime
@@ -79,7 +84,7 @@ function MugSteam({ count = 14 }) {
       m.position.z = d.z + Math.cos(t * 0.7 + d.seed * 7) * 0.12 * life
       const s = 0.2 + life * 0.7
       m.scale.set(s, s, s)
-      m.material.opacity = Math.sin(life * Math.PI) * 0.4
+      materials[i].uniforms.uOpacity.value = Math.sin(life * Math.PI) * 0.4
     })
   })
   return (
@@ -87,7 +92,7 @@ function MugSteam({ count = 14 }) {
       {data.map((_, i) => (
         <mesh key={i}>
           <planeGeometry args={[1, 1]} />
-          <meshBasicMaterial color="#f1e4cf" transparent depthWrite={false} opacity={0} blending={THREE.AdditiveBlending} />
+          <primitive object={materials[i]} attach="material" />
         </mesh>
       ))}
     </group>

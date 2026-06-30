@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { slotPresence } from '../util.js'
+import { makePuffMaterial } from '../SoftPuff.jsx'
 
 // Final scene: a single cup on the table, slow rising steam, camera-style pull-up.
 
@@ -48,6 +49,10 @@ function FinalSteam({ count = 22 }) {
     z: (Math.random() - 0.5) * 0.22,
     scale: 0.6 + Math.random() * 0.7,
   })), [count])
+  const materials = useMemo(
+    () => data.map(() => makePuffMaterial({ color: '#f1e4cf', opacity: 0, softness: 5 })),
+    [data],
+  )
   useFrame((state) => {
     if (!ref.current) return
     const t = state.clock.elapsedTime
@@ -59,7 +64,7 @@ function FinalSteam({ count = 22 }) {
       m.position.z = d.z + Math.cos(t * 0.5 + d.seed * 7) * 0.18 * life
       const s = d.scale * (0.3 + life * 1.0)
       m.scale.set(s, s, s)
-      m.material.opacity = Math.sin(life * Math.PI) * 0.45
+      materials[i].uniforms.uOpacity.value = Math.sin(life * Math.PI) * 0.45
     })
   })
   return (
@@ -67,7 +72,7 @@ function FinalSteam({ count = 22 }) {
       {data.map((_, i) => (
         <mesh key={i}>
           <planeGeometry args={[1, 1]} />
-          <meshBasicMaterial color="#f1e4cf" transparent depthWrite={false} opacity={0} blending={THREE.AdditiveBlending} />
+          <primitive object={materials[i]} attach="material" />
         </mesh>
       ))}
     </group>

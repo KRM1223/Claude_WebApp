@@ -23,8 +23,8 @@ export default function Bean({ propsRef }) {
     const time = state.clock.elapsedTime
     const t = propsRef.current.t
     const k = slotPresence(t)
-    // Cross-section reveals as we scroll into the section.
-    const reveal = THREE.MathUtils.clamp(t + 0.4, 0, 1)
+    // Cross-section gradually reveals as we scroll deeper into the section.
+    const reveal = THREE.MathUtils.smoothstep(t, 0.05, 0.75)
     if (wholeRef.current) {
       wholeRef.current.rotation.y += dt * 0.22
       wholeRef.current.rotation.x = Math.sin(time * 0.3) * 0.08

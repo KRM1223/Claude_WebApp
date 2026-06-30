@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { slotPresence } from '../util.js'
+import { makePuffMaterial } from '../SoftPuff.jsx'
 
 function Dripper() {
   return (
@@ -116,6 +117,10 @@ function Steam({ count = 28 }) {
     scale: 0.6 + Math.random() * 0.8,
     speed: 0.25 + Math.random() * 0.4,
   })), [count])
+  const materials = useMemo(
+    () => data.map(() => makePuffMaterial({ color: '#f1e4cf', opacity: 0, softness: 5 })),
+    [data],
+  )
   useFrame((state) => {
     if (!ref.current) return
     const t = state.clock.elapsedTime
@@ -126,7 +131,7 @@ function Steam({ count = 28 }) {
       m.position.x = d.x + Math.sin(t * 0.6 + d.seed * 10) * 0.2 * life
       m.position.z = d.z + Math.cos(t * 0.5 + d.seed * 7) * 0.2 * life
       const a = Math.sin(life * Math.PI) * 0.45
-      m.material.opacity = a
+      materials[i].uniforms.uOpacity.value = a
       const s = d.scale * (0.4 + life * 1.2)
       m.scale.set(s, s, s)
     })
@@ -136,7 +141,7 @@ function Steam({ count = 28 }) {
       {data.map((_, i) => (
         <mesh key={i}>
           <planeGeometry args={[1, 1]} />
-          <meshBasicMaterial color="#f1e4cf" transparent depthWrite={false} opacity={0} blending={THREE.AdditiveBlending} />
+          <primitive object={materials[i]} attach="material" />
         </mesh>
       ))}
     </group>

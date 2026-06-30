@@ -238,13 +238,13 @@ html.lenis body {
 /* Subtle index numerals */
 .chapter-num {
   position: absolute;
-  top: 7vh;
+  top: 13vh;
   font-family: 'Cormorant Garamond', serif;
   font-style: italic;
   font-weight: 300;
-  font-size: 14px;
-  letter-spacing: 0.3em;
-  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.35em;
+  color: rgba(241, 228, 207, 0.35);
 }
 
 .section-left .chapter-num {

@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
+import { makePuffMaterial } from '../SoftPuff.jsx'
 
 // Misty mountain coffee farms. Layered ridges drift past at different speeds.
 
@@ -70,6 +71,10 @@ function Ridge({ z, color, amp, mist, mistColor, scale = [40, 6, 1], position = 
 
 function Cloud({ position, scale, speed, opacity }) {
   const ref = useRef()
+  const material = useMemo(
+    () => makePuffMaterial({ color: '#f4d9b4', opacity, softness: 3.5 }),
+    [opacity],
+  )
   useFrame((state, dt) => {
     if (!ref.current) return
     ref.current.position.x += dt * speed
@@ -77,8 +82,8 @@ function Cloud({ position, scale, speed, opacity }) {
   })
   return (
     <mesh ref={ref} position={position} scale={scale}>
-      <planeGeometry args={[6, 1.4]} />
-      <meshBasicMaterial color="#f4d9b4" transparent opacity={opacity} depthWrite={false} />
+      <planeGeometry args={[6, 2.2]} />
+      <primitive object={material} attach="material" />
     </mesh>
   )
 }

@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { makeCoffeeBeanGeometry, slotPresence } from '../util.js'
+import { makePuffMaterial } from '../SoftPuff.jsx'
 
 // Roasting drum scene: a rotating drum cutaway with tumbling beans, sparks, and smoke.
 
@@ -150,8 +151,12 @@ function Smoke() {
     y: 0.2,
     z: 0.5,
     seed: Math.random() * 10,
-    scale: 1.5 + Math.random(),
+    scale: 1.8 + Math.random() * 0.8,
   })), [])
+  const materials = useMemo(
+    () => planes.map(() => makePuffMaterial({ color: '#3a2014', opacity: 0.22, softness: 3.5 })),
+    [planes],
+  )
   useFrame((state) => {
     const t = state.clock.elapsedTime
     refs.current.forEach((m, i) => {
@@ -159,7 +164,7 @@ function Smoke() {
       const p = planes[i]
       m.position.y = 0.2 + ((t * 0.18 + p.seed) % 4)
       m.position.x = p.x + Math.sin(t * 0.4 + p.seed) * 0.2
-      m.material.opacity = Math.max(0, 0.18 - (m.position.y / 4) * 0.18)
+      materials[i].uniforms.uOpacity.value = Math.max(0, 0.32 - (m.position.y / 4) * 0.32)
     })
   })
   return (
@@ -167,7 +172,7 @@ function Smoke() {
       {planes.map((p, i) => (
         <mesh key={i} ref={(el) => (refs.current[i] = el)} position={[p.x, p.y, p.z]} scale={[p.scale, p.scale * 1.4, 1]}>
           <planeGeometry args={[1.6, 1.6]} />
-          <meshBasicMaterial color="#3a2014" transparent opacity={0.18} depthWrite={false} />
+          <primitive object={materials[i]} attach="material" />
         </mesh>
       ))}
     </group>

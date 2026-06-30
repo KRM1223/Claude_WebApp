@@ -19,8 +19,13 @@ const SLOT_HEIGHT = 30
 
 const SCENES = [Hero, Origin, Bean, Roasting, Brewing, Aroma, Ritual, Final]
 
-function easeInOutCubic(t) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+// Dwell easing: hold the camera at the current slot for the first ~55% of
+// the scroll section, then smoothly transition into the next slot during
+// the back half. This matches how the section text fades in / lingers /
+// fades out, so the active scene is always centred when the text is.
+function dwellEase(t) {
+  const x = Math.min(1, Math.max(0, (t - 0.5) / 0.4))
+  return x * x * (3 - 2 * x)
 }
 
 export default function Director() {
@@ -54,7 +59,7 @@ export default function Director() {
     // Easing per segment makes the camera linger on each scene.
     const sIndex = Math.floor(t)
     const sFrac = t - sIndex
-    const easedFrac = easeInOutCubic(sFrac)
+    const easedFrac = dwellEase(sFrac)
     const easedT = sIndex + easedFrac
 
     // Camera path: a slow descent down through stacked scenes,
@@ -104,20 +109,23 @@ export default function Director() {
 
 // Wraps a scene in a group at its slot, computes a -1..1 local t, and
 // only renders / animates scenes within a window for perf.
+//
+// Scenes sit at world Y = -index * slotHeight, the camera lingers there
+// for most of each scroll section (see dwellEase), then transitions to
+// the next slot during the back half — so the active scene is centred
+// when its text is on screen.
 function SlotMount({ index, total, slotHeight, scrollRef, mouseRef, Component }) {
   const ref = useRef()
-  const visibleRef = useRef(true)
   const propsRef = useRef({ t: 0, active: false, mouse: mouseRef.current })
 
   useFrame(() => {
     const raw = scrollRef.current.raw
-    const localT = raw - index // -1..1 ish across this slot
+    const localT = raw - index // 0 at section start (scene centred), 1 at section end
     propsRef.current.t = localT
-    propsRef.current.active = Math.abs(localT) < 1.5
+    propsRef.current.active = localT > -0.4 && localT < 1.2
     // Cull out-of-range slots for perf.
-    const visible = Math.abs(localT) < 1.8
+    const visible = localT > -0.6 && localT < 1.4
     if (ref.current) ref.current.visible = visible
-    visibleRef.current = visible
   })
 
   return (
