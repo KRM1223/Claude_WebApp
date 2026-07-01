@@ -9,19 +9,12 @@ export default function Cursor() {
     const pos = { x: target.x, y: target.y }
     let visible = false
     let raf = 0
-
     const onMove = (e) => {
       target.x = e.clientX
       target.y = e.clientY
-      if (!visible) {
-        visible = true
-        el.classList.remove('hidden')
-      }
+      if (!visible) { visible = true; el.classList.remove('hidden') }
     }
-    const onLeave = () => {
-      visible = false
-      el.classList.add('hidden')
-    }
+    const onLeave = () => { visible = false; el.classList.add('hidden') }
     const tick = () => {
       pos.x += (target.x - pos.x) * 0.22
       pos.y += (target.y - pos.y) * 0.22
