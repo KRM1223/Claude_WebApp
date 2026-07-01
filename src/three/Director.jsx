@@ -65,8 +65,8 @@ export default function Director() {
     // Camera path: a slow descent down through stacked scenes,
     // with a gentle horizontal drift sine-bound to the scroll.
     const camY = -easedT * SLOT_HEIGHT
-    const camZ = 6 + Math.sin(easedT * 0.6) * 0.4
-    const camX = Math.sin(easedT * 0.3) * 0.35
+    const camZ = 4.5 + Math.sin(easedT * 0.5) * 0.25
+    const camX = Math.sin(easedT * 0.25) * 0.2
 
     // Mouse parallax (eased toward target each frame).
     mouse.current.x += (targetMouse.current.x - mouse.current.x) * Math.min(1, dt * 3)
@@ -81,7 +81,7 @@ export default function Director() {
     camera.lookAt(lookTmp)
 
     // Aspect-aware FOV: tighter on narrow screens to keep framing.
-    const targetFov = size.width < 720 ? 52 : 42
+    const targetFov = size.width < 720 ? 50 : 40
     if (Math.abs(camera.fov - targetFov) > 0.01) {
       camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 4)
       camera.updateProjectionMatrix()

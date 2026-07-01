@@ -1,13 +1,16 @@
 :root {
   --bg: #0a0604;
   --bg-2: #140a06;
-  --cream: #f1e4cf;
+  --cream: #f2e7d1;
   --cream-soft: #d9c8ad;
-  --amber: #d99a4e;
+  --amber: #e6a353;
+  --amber-hot: #ffb46a;
   --amber-deep: #a86a2c;
   --espresso: #2a160c;
-  --crema: #c89b6c;
-  --muted: rgba(241, 228, 207, 0.55);
+  --crema: #d0a271;
+  --muted: rgba(242, 231, 209, 0.42);
+  --hairline: rgba(242, 231, 209, 0.14);
+  --hairline-amber: rgba(230, 163, 83, 0.35);
 }
 
 * {
@@ -24,7 +27,7 @@ body,
   color: var(--cream);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   font-weight: 300;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -45,19 +48,10 @@ a {
   color: var(--bg);
 }
 
-/* Custom scrollbar — barely there */
+/* Scrollbar hidden — we drive scroll with a rail. */
 ::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
+  width: 0;
   background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(217, 154, 78, 0.18);
-  border-radius: 6px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(217, 154, 78, 0.35);
 }
 
 /* Lenis */
@@ -75,36 +69,29 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* Fixed canvas */
+/* Fixed canvas stage. */
 .canvas-stage {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
   z-index: 0;
-  background: radial-gradient(
-      ellipse at 50% 30%,
-      #1a0d07 0%,
-      #0a0604 55%,
-      #050201 100%
-    );
+  background: #050201;
 }
 
 .canvas-stage canvas {
   display: block;
 }
 
-/* Vignette overlay above canvas, below text */
+/* Vignette overlay above canvas, below text. */
 .vignette {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    transparent 40%,
-    rgba(0, 0, 0, 0.55) 100%
-  );
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 12%, transparent 88%, rgba(0, 0, 0, 0.35) 100%);
   mix-blend-mode: multiply;
 }
 
@@ -113,69 +100,148 @@ html.lenis body {
   inset: 0;
   pointer-events: none;
   z-index: 2;
-  opacity: 0.06;
+  opacity: 0.05;
   mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.85 0 0 0 0 0.65 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.85 0 0 0 0 0.65 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* Scroll content layer */
+/* Custom cursor blob. */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--amber);
+  background: rgba(230, 163, 83, 0.05);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 200;
+  transition: width 300ms ease, height 300ms ease, background 300ms ease, opacity 300ms;
+  mix-blend-mode: difference;
+  will-change: transform;
+}
+.cursor.hidden {
+  opacity: 0;
+}
+@media (hover: none) {
+  .cursor {
+    display: none;
+  }
+}
+
+/* Scroll layer sits above canvas + vignette. */
 .scroll-layer {
   position: relative;
-  z-index: 3;
+  z-index: 5;
   width: 100%;
 }
 
-/* Sections each = 100vh (or more) and act as triggers */
+/* Sections — one per chapter. */
 .section {
   position: relative;
   width: 100%;
   min-height: 100vh;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-start;
+  padding: 18vh 8vw 26vh 8vw;
   pointer-events: none;
-  padding: 0 6vw;
-}
-
-.section.tall {
-  min-height: 130vh;
 }
 
 .section .inner {
   pointer-events: auto;
-  max-width: 720px;
+  max-width: 640px;
   width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+/* Giant background chapter numeral — a design signature per section. */
+.section .backnum {
+  position: absolute;
+  right: 4vw;
+  top: 12vh;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(200px, 34vw, 480px);
+  line-height: 0.75;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(242, 231, 209, 0.06);
+  user-select: none;
+  pointer-events: none;
+  z-index: 1;
+  letter-spacing: -0.04em;
+}
+
+.section.align-left {
+  justify-content: flex-start;
+}
+.section.align-right {
+  justify-content: flex-end;
+}
+.section.align-right .backnum {
+  right: auto;
+  left: 4vw;
+}
+.section.align-center {
+  justify-content: center;
+  text-align: center;
+  padding-top: 20vh;
+}
+.section.align-center .inner {
+  max-width: 720px;
+}
+.section.align-center .backnum {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 /* Typography */
-.eyebrow {
-  font-family: 'Inter', sans-serif;
-  font-size: clamp(11px, 0.85vw, 13px);
-  letter-spacing: 0.45em;
-  text-transform: uppercase;
-  color: var(--amber);
-  font-weight: 400;
+.chapter-tag {
   display: inline-flex;
   align-items: center;
   gap: 14px;
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--amber);
+  padding: 8px 14px;
+  border: 1px solid var(--hairline-amber);
+  border-radius: 100px;
 }
 
-.eyebrow::before {
-  content: '';
-  width: 28px;
-  height: 1px;
+.chapter-tag .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
   background: var(--amber);
-  opacity: 0.7;
+  box-shadow: 0 0 10px var(--amber);
+}
+
+.chapter-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  color: var(--cream);
+  opacity: 0.85;
 }
 
 .display {
   font-family: 'Cormorant Garamond', 'Times New Roman', serif;
   font-weight: 300;
   color: var(--cream);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-  font-size: clamp(48px, 9vw, 140px);
-  margin-top: 18px;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  font-size: clamp(56px, 8vw, 128px);
+  margin-top: 22px;
+  text-wrap: balance;
 }
 
 .display em {
@@ -184,248 +250,428 @@ html.lenis body {
   font-weight: 300;
 }
 
+/* A struck-through elegant word underline for a single word in a headline. */
+.display .accent {
+  display: inline-block;
+  position: relative;
+  padding-right: 4px;
+}
+.display .accent::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 12%;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(to right, var(--amber), transparent);
+}
+
 .lede {
   font-family: 'Inter', sans-serif;
   font-weight: 300;
-  font-size: clamp(15px, 1.1vw, 18px);
-  line-height: 1.7;
+  font-size: clamp(15px, 1.05vw, 17px);
+  line-height: 1.65;
   color: var(--cream-soft);
-  margin-top: 28px;
-  max-width: 460px;
+  margin-top: 24px;
+  max-width: 440px;
+  text-wrap: pretty;
 }
 
-.lede.center {
+.section.align-right .lede,
+.section.align-right .display {
   margin-left: auto;
-  margin-right: auto;
-  text-align: center;
 }
-
-.center {
-  text-align: center;
-}
-
-.section-right .inner {
-  margin-left: auto;
-  margin-right: 4vw;
+.section.align-right .inner {
   text-align: right;
 }
-
-.section-right .eyebrow::before {
-  display: none;
-}
-.section-right .eyebrow::after {
-  content: '';
-  width: 28px;
-  height: 1px;
-  background: var(--amber);
-  opacity: 0.7;
-  margin-left: 14px;
+.section.align-right .lede {
+  max-width: 440px;
 }
 
-.section-left .inner {
+.section.align-center .lede,
+.section.align-center .display,
+.section.align-center .chapter-tag {
+  margin-left: auto;
   margin-right: auto;
-  margin-left: 4vw;
 }
 
-.section-center .inner {
-  margin: 0 auto;
-  text-align: center;
-}
-.section-center .eyebrow {
-  margin: 0 auto;
-}
-
-/* Subtle index numerals */
-.chapter-num {
-  position: absolute;
-  top: 13vh;
-  font-family: 'Cormorant Garamond', serif;
-  font-style: italic;
-  font-weight: 300;
-  font-size: 13px;
-  letter-spacing: 0.35em;
-  color: rgba(241, 228, 207, 0.35);
-}
-
-.section-left .chapter-num {
-  left: 4vw;
-}
-.section-right .chapter-num {
-  right: 4vw;
-}
-.section-center .chapter-num {
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-/* Fixed UI: top bar */
-.topbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 26px 36px;
-  z-index: 20;
+.meta-line {
+  margin-top: 22px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  pointer-events: none;
-  font-size: 12px;
-  letter-spacing: 0.35em;
+  gap: 22px;
+  align-items: baseline;
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--cream-soft);
+  color: var(--muted);
+}
+.section.align-right .meta-line {
+  justify-content: flex-end;
+}
+.section.align-center .meta-line {
+  justify-content: center;
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+.meta-line .k {
+  color: var(--muted);
+}
+.meta-line .v {
+  color: var(--cream);
+}
+.meta-line .sep {
+  width: 18px;
+  height: 1px;
+  background: var(--hairline);
+}
+
+/* Fixed UI layer. */
+.ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.ui > * {
   pointer-events: auto;
 }
 
-.brand .dot {
-  width: 7px;
-  height: 7px;
+.brand {
+  position: fixed;
+  top: 32px;
+  left: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--cream);
+  z-index: 21;
+}
+.brand .b-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--amber);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.brand .b-mark::before {
+  content: '';
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--amber);
-  box-shadow: 0 0 16px var(--amber);
+  box-shadow: 0 0 12px var(--amber);
+  animation: pulse 3s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.7); opacity: 0.55; }
 }
 
-.brand-text {
+.brand .b-word {
   font-family: 'Cormorant Garamond', serif;
   font-style: italic;
   font-weight: 400;
-  font-size: 18px;
-  letter-spacing: 0.04em;
+  font-size: 20px;
+  letter-spacing: 0.02em;
   text-transform: none;
   color: var(--cream);
 }
+.brand .b-sub {
+  color: var(--muted);
+}
 
-.topbar .time {
+.status {
+  position: fixed;
+  top: 36px;
+  right: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--cream-soft);
+  z-index: 21;
+}
+.status .time {
   font-variant-numeric: tabular-nums;
+  color: var(--cream);
 }
-
-/* Scroll progress on right side */
-.progress-rail {
-  position: fixed;
-  right: 28px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 20;
-  height: 220px;
-  width: 1px;
-  background: rgba(241, 228, 207, 0.12);
-  pointer-events: none;
-}
-
-.progress-fill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1px;
+.status .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--amber);
-  box-shadow: 0 0 12px var(--amber);
+  animation: pulse 2s ease-in-out infinite;
 }
 
-.chapter-list {
+/* Left rail with chapter list. */
+.rail {
   position: fixed;
-  right: 14px;
+  left: 40px;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 20;
+  z-index: 21;
   display: flex;
   flex-direction: column;
-  gap: 26px;
-  pointer-events: none;
+  gap: 14px;
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  min-width: 160px;
 }
 
-.chapter-tick {
-  width: 28px;
+.rail .r-head {
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rail .r-head::after {
+  content: '';
+  flex: 1;
   height: 1px;
-  background: rgba(241, 228, 207, 0.2);
-  transition: background 600ms ease, width 600ms ease;
+  background: var(--hairline);
 }
 
-.chapter-tick.active {
-  background: var(--amber);
-  width: 44px;
+.rail-item {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  transition: color 400ms ease, transform 400ms ease;
+}
+.rail-item .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.rail-item .label {
+  font-size: 10px;
+}
+.rail-item.active {
+  color: var(--cream);
+  transform: translateX(4px);
+}
+.rail-item.active .num {
+  color: var(--amber);
+}
+.rail-item.done {
+  color: rgba(242, 231, 209, 0.22);
 }
 
-/* Scroll prompt */
+/* Bottom-left: sensory field-notes card. */
+.notes {
+  position: fixed;
+  left: 40px;
+  bottom: 40px;
+  z-index: 21;
+  max-width: 240px;
+  padding: 16px 18px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  background: rgba(10, 6, 4, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: 'Inter', sans-serif;
+}
+
+.notes .n-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 9px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.notes .n-head .n-idx {
+  color: var(--amber);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.notes .n-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--cream);
+  margin-bottom: 10px;
+}
+.notes .n-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.notes .n-tag {
+  padding: 4px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 100px;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cream-soft);
+}
+
+/* Bottom-center scroll cue + progress. */
 .scroll-cue {
   position: fixed;
   left: 50%;
-  bottom: 36px;
+  bottom: 34px;
   transform: translateX(-50%);
-  z-index: 20;
+  z-index: 21;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   color: var(--cream-soft);
+  font-family: 'Inter', sans-serif;
   font-size: 10px;
-  letter-spacing: 0.5em;
+  letter-spacing: 0.42em;
   text-transform: uppercase;
   pointer-events: none;
 }
 
-.scroll-cue .line {
-  width: 1px;
-  height: 60px;
-  background: linear-gradient(to bottom, transparent, var(--amber), transparent);
+.scroll-cue .track {
+  width: 180px;
+  height: 1px;
+  background: var(--hairline);
   position: relative;
   overflow: hidden;
 }
+.scroll-cue .track .fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 1px;
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+  transition: width 200ms ease;
+}
+.scroll-cue .count {
+  font-variant-numeric: tabular-nums;
+  color: var(--cream);
+  letter-spacing: 0.3em;
+}
+.scroll-cue .count .of {
+  color: var(--muted);
+  margin: 0 4px;
+}
 
-.scroll-cue .line::after {
+/* Right side: current chapter numeral (giant) + name. */
+.chap-badge {
+  position: fixed;
+  right: 40px;
+  bottom: 40px;
+  z-index: 21;
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+}
+.chap-badge .roman {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: 76px;
+  line-height: 0.85;
+  color: var(--cream);
+  letter-spacing: -0.02em;
+}
+.chap-badge .name {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8px;
+}
+.chap-badge .name .k {
+  font-family: 'Inter', sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.chap-badge .name .v {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--cream);
+  margin-top: 4px;
+}
+
+/* Corner ticks for a finder-frame feel. */
+.frame-ticks {
+  position: fixed;
+  inset: 24px;
+  pointer-events: none;
+  z-index: 19;
+}
+.frame-ticks::before,
+.frame-ticks::after,
+.frame-ticks span::before,
+.frame-ticks span::after {
   content: '';
   position: absolute;
-  top: -30%;
-  left: 0;
-  width: 1px;
-  height: 30%;
-  background: var(--cream);
-  animation: scroll-drip 2.6s ease-in-out infinite;
+  width: 18px;
+  height: 18px;
+  border-color: var(--hairline);
+  border-style: solid;
+  border-width: 0;
+}
+.frame-ticks::before {
+  top: 0; left: 0;
+  border-top-width: 1px; border-left-width: 1px;
+}
+.frame-ticks::after {
+  top: 0; right: 0;
+  border-top-width: 1px; border-right-width: 1px;
+}
+.frame-ticks span::before {
+  bottom: 0; left: 0;
+  border-bottom-width: 1px; border-left-width: 1px;
+}
+.frame-ticks span::after {
+  bottom: 0; right: 0;
+  border-bottom-width: 1px; border-right-width: 1px;
 }
 
-@keyframes scroll-drip {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(200%);
-    opacity: 0;
-  }
-}
-
-/* Final quote */
+/* Final section quote */
 .final-quote {
   font-family: 'Cormorant Garamond', serif;
   font-style: italic;
   font-weight: 300;
-  font-size: clamp(28px, 4.5vw, 56px);
-  line-height: 1.35;
+  font-size: clamp(32px, 4.5vw, 60px);
+  line-height: 1.32;
   color: var(--cream);
   text-align: center;
-  letter-spacing: 0.005em;
 }
-
 .final-quote .mark {
   color: var(--amber);
   font-style: normal;
+  opacity: 0.85;
 }
-
-.signature {
+.final-signature {
+  margin-top: 34px;
   font-family: 'Inter', sans-serif;
-  font-size: 11px;
+  font-size: 10px;
   letter-spacing: 0.5em;
   text-transform: uppercase;
   color: var(--muted);
-  margin-top: 32px;
+  text-align: center;
 }
 
 /* Loader */
@@ -439,19 +685,36 @@ html.lenis body {
   align-items: center;
   justify-content: center;
   color: var(--cream);
-  gap: 28px;
+  gap: 32px;
   pointer-events: all;
 }
-
-.loader .ring {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  border: 1px solid rgba(241, 228, 207, 0.12);
-  border-top-color: var(--amber);
-  animation: spin 1.6s linear infinite;
+.loader .word {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: 32px;
+  color: var(--cream);
 }
-
+.loader .l-track {
+  width: 160px;
+  height: 1px;
+  background: var(--hairline);
+  overflow: hidden;
+  position: relative;
+}
+.loader .l-fill {
+  position: absolute;
+  top: 0;
+  left: -40%;
+  height: 1px;
+  width: 40%;
+  background: var(--amber);
+  box-shadow: 0 0 12px var(--amber);
+  animation: sweep 1.6s ease-in-out infinite;
+}
+@keyframes sweep {
+  to { left: 100%; }
+}
 .loader .label {
   font-size: 10px;
   letter-spacing: 0.55em;
@@ -459,73 +722,25 @@ html.lenis body {
   color: var(--muted);
 }
 
-.loader .word {
-  font-family: 'Cormorant Garamond', serif;
-  font-style: italic;
-  font-weight: 300;
-  font-size: 28px;
-  color: var(--cream);
+/* Responsive */
+@media (max-width: 900px) {
+  .rail { display: none; }
+  .notes { max-width: 200px; }
+  .brand { left: 20px; top: 20px; }
+  .status { right: 20px; top: 20px; }
+  .frame-ticks { inset: 12px; }
+  .chap-badge { right: 20px; bottom: 20px; }
+  .chap-badge .roman { font-size: 52px; }
+  .section { padding: 0 6vw 14vh 6vw; }
+  .section.align-right .inner { text-align: left; margin: 0; }
+  .section .backnum { font-size: 44vw; }
+}
+@media (max-width: 640px) {
+  .notes { display: none; }
+  .display { font-size: clamp(48px, 12vw, 72px); }
+  .scroll-cue .track { width: 120px; }
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Quote epilogue */
-.epilogue {
-  padding-top: 18vh;
-  padding-bottom: 22vh;
-}
-
-/* Responsive tweaks */
-@media (max-width: 768px) {
-  .progress-rail,
-  .chapter-list {
-    right: 12px;
-    height: 160px;
-  }
-  .chapter-tick {
-    width: 18px;
-  }
-  .chapter-tick.active {
-    width: 30px;
-  }
-  .topbar {
-    padding: 18px 18px;
-    font-size: 10px;
-  }
-  .section {
-    padding: 0 8vw;
-  }
-  .section-right .inner,
-  .section-left .inner {
-    margin-left: 0;
-    margin-right: 0;
-    text-align: left;
-  }
-  .section-right .inner {
-    text-align: left;
-  }
-  .display {
-    font-size: clamp(40px, 14vw, 78px);
-  }
-}
-
-@media (max-width: 480px) {
-  .scroll-cue {
-    font-size: 9px;
-    letter-spacing: 0.35em;
-  }
-  .scroll-cue .line {
-    height: 44px;
-  }
-}
-
-/* Print: don't bother */
 @media print {
-  body * {
-    display: none;
-  }
+  body * { display: none; }
 }

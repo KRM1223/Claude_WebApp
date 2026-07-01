@@ -6,21 +6,18 @@ function formatTime(d) {
   return `${hh}:${mm}`
 }
 
-export default function TopBar() {
+export default function Status() {
   const [time, setTime] = useState(formatTime(new Date()))
-
   useEffect(() => {
     const id = setInterval(() => setTime(formatTime(new Date())), 15_000)
     return () => clearInterval(id)
   }, [])
 
   return (
-    <header className="topbar">
-      <div className="brand">
-        <span className="dot" />
-        <span className="brand-text">Slow Bloom</span>
-      </div>
-      <div className="time">{time} · a meditation</div>
-    </header>
+    <div className="status">
+      <span className="dot" />
+      <span>now brewing</span>
+      <span className="time">{time}</span>
+    </div>
   )
 }

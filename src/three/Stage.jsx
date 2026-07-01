@@ -1,6 +1,6 @@
 import { Canvas } from '@react-three/fiber'
 import { AdaptiveDpr, AdaptiveEvents, PerspectiveCamera } from '@react-three/drei'
-import { EffectComposer, Bloom, DepthOfField, Vignette, ChromaticAberration } from '@react-three/postprocessing'
+import { EffectComposer, Bloom, Vignette, Noise } from '@react-three/postprocessing'
 import { BlendFunction } from 'postprocessing'
 import { ACESFilmicToneMapping, SRGBColorSpace } from 'three'
 import Director from './Director.jsx'
@@ -14,38 +14,31 @@ export default function Stage() {
         alpha: false,
         powerPreference: 'high-performance',
         toneMapping: ACESFilmicToneMapping,
-        toneMappingExposure: 1.05,
+        toneMappingExposure: 1.15,
         outputColorSpace: SRGBColorSpace,
       }}
       onCreated={({ gl, scene }) => {
-        gl.setClearColor('#080503', 1)
-        // Fog gives every scene the same warm haze; individual scenes can override.
+        gl.setClearColor('#0a0604', 1)
         scene.fog = null
       }}
     >
       <AdaptiveDpr pixelated={false} />
       <AdaptiveEvents />
-      <PerspectiveCamera makeDefault position={[0, 0, 6]} fov={42} near={0.05} far={120} />
+      <PerspectiveCamera makeDefault position={[0, 0, 4.5]} fov={40} near={0.05} far={120} />
       <Director />
+      {/* Post: subtle only. No DoF, no chromatic aberration — those were
+          washing the whole canvas into an amber blur. Keep a soft bloom
+          for highlights, a discreet vignette, and a hair of film grain. */}
       <EffectComposer multisampling={0} enableNormalPass={false}>
         <Bloom
-          intensity={0.45}
-          luminanceThreshold={0.78}
-          luminanceSmoothing={0.4}
+          intensity={0.55}
+          luminanceThreshold={0.72}
+          luminanceSmoothing={0.3}
           mipmapBlur
-          radius={0.7}
+          radius={0.6}
         />
-        <DepthOfField
-          focusDistance={0.025}
-          focalLength={0.08}
-          bokehScale={1.4}
-          height={420}
-        />
-        <ChromaticAberration
-          offset={[0.0005, 0.0008]}
-          blendFunction={BlendFunction.NORMAL}
-        />
-        <Vignette eskil={false} offset={0.2} darkness={0.85} />
+        <Vignette eskil={false} offset={0.28} darkness={0.7} />
+        <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.35} />
       </EffectComposer>
     </Canvas>
   )

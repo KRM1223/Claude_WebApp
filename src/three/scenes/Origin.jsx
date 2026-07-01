@@ -92,50 +92,67 @@ export default function Origin({ propsRef }) {
   const groupRef = useRef()
   useFrame((state) => {
     const t = propsRef.current.t
-    // Slight parallax tilt with t
     if (groupRef.current) {
-      groupRef.current.rotation.z = t * 0.02
-      groupRef.current.position.y = -t * 0.8
+      groupRef.current.rotation.z = t * 0.015
+      groupRef.current.position.y = -t * 0.4
+      groupRef.current.position.x = 0.5 // push right; text on left
     }
   })
 
   const ridges = [
-    { z: -1, color: '#2a1a10', amp: 0.6, mist: 0.0 },
-    { z: -3, color: '#3a2412', amp: 1.0, mist: 0.15 },
-    { z: -6, color: '#4a2e18', amp: 1.6, mist: 0.35 },
-    { z: -10, color: '#6a3f20', amp: 2.2, mist: 0.55 },
-    { z: -15, color: '#8a5a32', amp: 3.0, mist: 0.78 },
+    { z: -0.5, color: '#160c07', amp: 0.55, mist: 0.0 },
+    { z: -2.5, color: '#2a1a10', amp: 1.0, mist: 0.12 },
+    { z: -5, color: '#3d2515', amp: 1.5, mist: 0.32 },
+    { z: -8.5, color: '#5a3620', amp: 2.1, mist: 0.55 },
+    { z: -13, color: '#7f5228', amp: 2.9, mist: 0.78 },
   ]
 
   return (
     <group ref={groupRef}>
       {/* Warm sky gradient backdrop */}
-      <mesh position={[0, 4, -20]}>
-        <planeGeometry args={[80, 30]} />
+      <mesh position={[0, 3, -18]}>
+        <planeGeometry args={[70, 22]} />
         <shaderMaterial
           uniforms={{
-            uTop: { value: new THREE.Color('#ffb877') },
-            uBottom: { value: new THREE.Color('#3a1a0a') },
+            uTop: { value: new THREE.Color('#f8b06e') },
+            uMid: { value: new THREE.Color('#7a3315') },
+            uBottom: { value: new THREE.Color('#1e0a04') },
           }}
           vertexShader={`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`}
           fragmentShader={`
-            uniform vec3 uTop; uniform vec3 uBottom; varying vec2 vUv;
+            uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uBottom; varying vec2 vUv;
             void main(){
-              vec3 c = mix(uBottom, uTop, smoothstep(0.0, 1.0, vUv.y));
+              vec3 c1 = mix(uBottom, uMid, smoothstep(0.0, 0.45, vUv.y));
+              vec3 c = mix(c1, uTop, smoothstep(0.35, 1.0, vUv.y));
               gl_FragColor = vec4(c, 1.0);
             }
           `}
         />
       </mesh>
 
-      {/* Sun disc behind ridges */}
-      <mesh position={[2, 1.2, -19]}>
-        <circleGeometry args={[1.8, 64]} />
-        <meshBasicMaterial color="#ffd09a" transparent opacity={0.95} />
+      {/* Sun disc */}
+      <mesh position={[1.8, 0.7, -16]}>
+        <circleGeometry args={[1.5, 64]} />
+        <meshBasicMaterial color="#fcd6a0" transparent opacity={0.95} />
       </mesh>
-      <mesh position={[2, 1.2, -18.5]}>
-        <circleGeometry args={[3.2, 64]} />
-        <meshBasicMaterial color="#ffae62" transparent opacity={0.18} blending={THREE.AdditiveBlending} depthWrite={false} />
+      {/* Sun outer glow */}
+      <mesh position={[1.8, 0.7, -15.5]}>
+        <planeGeometry args={[10, 10]} />
+        <shaderMaterial
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          uniforms={{ uColor: { value: new THREE.Color('#ffae62') } }}
+          vertexShader={`varying vec2 vUv; void main(){ vUv = uv - 0.5; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`}
+          fragmentShader={`
+            uniform vec3 uColor; varying vec2 vUv;
+            void main(){
+              float d = length(vUv);
+              float a = exp(-d * 4.0) * 0.5 + exp(-d * 1.8) * 0.15;
+              gl_FragColor = vec4(uColor, a);
+            }
+          `}
+        />
       </mesh>
 
       {ridges.map((r, i) => (

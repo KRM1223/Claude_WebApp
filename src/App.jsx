@@ -1,18 +1,21 @@
 import { Suspense, useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { ScrollProvider, useScroll, SECTION_COUNT } from './ScrollContext.jsx'
+import { AnimatePresence } from 'framer-motion'
+import { ScrollProvider } from './ScrollContext.jsx'
 import Stage from './three/Stage.jsx'
 import ScrollLayer from './ui/ScrollLayer.jsx'
-import TopBar from './ui/TopBar.jsx'
-import ProgressRail from './ui/ProgressRail.jsx'
+import Brand from './ui/Brand.jsx'
+import Status from './ui/Status.jsx'
+import Rail from './ui/Rail.jsx'
+import Notes from './ui/Notes.jsx'
+import ChapterBadge from './ui/ChapterBadge.jsx'
+import ScrollCue from './ui/ScrollCue.jsx'
+import Cursor from './ui/Cursor.jsx'
 import Loader from './ui/Loader.jsx'
 
 export default function App() {
   const [ready, setReady] = useState(false)
-
   useEffect(() => {
-    // Give fonts a beat to settle.
-    const t = setTimeout(() => setReady(true), 900)
+    const t = setTimeout(() => setReady(true), 1100)
     return () => clearTimeout(t)
   }, [])
 
@@ -28,11 +31,18 @@ export default function App() {
 
       <div className="vignette" />
       <div className="grain" />
+      <div className="frame-ticks"><span /></div>
 
-      <TopBar />
-      <ProgressRail />
+      <Brand />
+      <Status />
+      <Rail />
+      <Notes />
+      <ChapterBadge />
+      <ScrollCue />
 
       <ScrollLayer />
+
+      <Cursor />
     </ScrollProvider>
   )
 }
